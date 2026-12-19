@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ServicePulse · Usage overview</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23173140'/%3E%3Cpath stroke='%23faf7ed' stroke-width='4' stroke-linecap='round' d='M7 18v4m6-11v11m6-7v7m6-5v5'/%3E%3Ccircle fill='%23f78959' cx='25' cy='9' r='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap mast">
+      <div class="brand">
+        <svg viewBox="0 0 36 34" width="36" height="34" aria-hidden="true">
+          <path d="M4 20v7M13 8v19M22 15v12M31 19v8" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+          <circle fill="#d25735" cx="31" cy="7" r="4.4"/>
+        </svg>
+        ServicePulse
+      </div>
+      <nav id="resources" aria-label="Dashboard resources" hidden>
+        <button id="live" class="text-button">
+          <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></svg>
+          Live feed
+        </button>
+        <button id="guide" class="text-button" disabled>
+          <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+          <span>Metric guide</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="welcome">
+      <h1>Open a usage report</h1>
+      <p>Choose daily service data to compare traffic, errors and latency.</p>
+      <div class="card" id="picker">
+        <div id="drop">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V4m-7 7 7-7 7 7M5 19v6q0 3 3 3h16q3 0 3-3v-6"/></svg>
+          <h2>Drop a JSON file here</h2>
+          <p>Up to 2 MiB · Processed locally, never saved</p>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+          <button id="browse" class="primary">Choose JSON file</button>
+        </div>
+        <p id="importStatus" role="status"></p>
+        <button id="sample">Use sample dataset <span aria-hidden="true">→</span></button>
+      </div>
+      <details id="format">
+        <summary>What should my JSON look like?</summary>
+        <p>Use an array of daily records, one region per service. Use YYYY-MM-DD dates, service slugs and whole counts. Latency and cost are optional.</p>
+        <pre>[{
+  "date": "2026-01-01",
+  "service": "orders-api",
+  "region": "eu-west-1",
+  "requests": 12000,
+  "errors": 24,
+  "p95_ms": 135,
+  "cost_usd": 4.50
+}]</pre>
+      </details>
+    </section>
+    <div id="report" hidden>
+    <div id="sourceBar">
+      <div><b id="filename"></b> <span id="metadata"></span></div>
+      <button id="change" class="text-button">Change dataset</button>
+    </div>
+    <div class="toolbar">
+      <div class="heading">
+        <h1 id="title">Usage overview</h1>
+        <p id="scope" aria-live="polite"></p>
+      </div>
+      <fieldset id="filters" disabled aria-label="Report filters">
+        <label class="selectbox">
+          <span class="sr">Service</span>
+          <select id="service"><option value="">All services</option></select>
+          <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </label>
+        <div class="range-controls">
+          <label>Date range
+            <select id="preset">
+              <option value="all">Entire dataset</option>
+              <option value="7">Last 7 days</option>
+              <option value="14">Last 14 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="custom">Custom range</option>
+            </select>
+          </label>
+          <label>From <input type="date" id="from" required></label>
+          <label>To <input type="date" id="to" required></label>
+        </div>
+        <button id="reset" class="reset" aria-label="Reset filters" title="Reset filters">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a8.5 8.5 0 1 1 .7 8"/></svg>
+        </button>
+      </fieldset>
+    </div>
+    <div role="status" id="message"></div>
+    <button id="retry" class="primary" hidden>Retry</button>
+    <div id="dashboard" hidden>
+      <div id="warning" hidden></div>
+      <section class="card" id="metrics" aria-label="Selected range metrics"></section>
+      <div class="feature">
+        <section id="trend" class="card" aria-label="Daily trend">
+          <div class="chart-top">
+            <h2>Daily trend</h2>
+            <div id="modes" role="group" aria-label="Chart metric"></div>
+          </div>
+          <div id="plot"></div>
+          <div class="chart-foot">
+            <div class="legend" id="legend"></div>
+            <span id="spanLabel"></span>
+          </div>
+          <details id="values"><summary>Daily values</summary><div class="overflow" id="history"></div></details>
+        </section>
+        <section class="card" id="insight" aria-label="Service in focus"></section>
+      </div>
+      <section id="breakdown" class="card">
+        <div class="section-heading">
+          <h2 id="listTitle">Service performance</h2>
+          <span id="coverage"></span>
+        </div>
+        <div id="content"></div>
+      </section>
+      <details id="data-notes" class="card">
+        <summary id="quality">Data quality</summary>
+        <ul id="issues"></ul>
+      </details>
+    </div>
+    </div>
+    <section id="signalPage" hidden aria-labelledby="signalTitle">
+      <button id="backToReport" class="text-button">← Back to overview</button>
+      <h1 id="signalTitle" tabindex="-1"></h1>
+      <div id="signalContent"></div>
+    </section>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <div class="modal-head"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>
+    </button></div>
+    <div id="detail"></div>
+  </dialog>
+</body>
+</html>
